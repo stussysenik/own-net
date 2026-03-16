@@ -1,0 +1,15 @@
+.DS_Store
+*.xcuserstate
+xcuserdata/
+DerivedData/
+*.xcodeproj/
+.build/
+zig-cache/
+zig-out/
+_build/
+deps/
+.elixir_ls/
+node_modules/
+.env
+.env.*
+\!.env.example
