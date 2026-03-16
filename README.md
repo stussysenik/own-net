@@ -1,62 +1,83 @@
-# OwnNet
+<p align="center">
+  <strong>OwnNet</strong>
+</p>
 
-> Your mind, natively. A ground-up SwiftUI rewrite of [mymind-clone-web](https://github.com/stussysenik/mymind-clone-web).
+<p align="center">
+  <em>Your digital mind, running on your own hardware.</em>
+</p>
 
----
-
-## What is this?
-
-OwnNet is a **personal knowledge collector and search engine** — a place to save
-links, images, notes, and ideas, then find them instantly through intelligent search.
-
-The original [mymind-clone-web](https://github.com/stussysenik/mymind-clone-web)
-was built with Next.js 16 + Supabase. OwnNet is **not a fork** — it's a native
-iOS rebuild from scratch, designed to feel like it belongs on your phone.
-
-The long-term vision: a **universal core in Zig** powering iOS, macOS, and web
-(via WASM), with an **Elixir/Phoenix backend** for AI enrichment and sync.
+<p align="center">
+  <img src="https://img.shields.io/badge/Swift-5.9+-F05138?logo=swift&logoColor=white" alt="Swift 5.9+">
+  <img src="https://img.shields.io/badge/iOS-17+-000000?logo=apple&logoColor=white" alt="iOS 17+">
+  <img src="https://img.shields.io/badge/Zig-0.13+-F7A41D?logo=zig&logoColor=white" alt="Zig">
+  <img src="https://img.shields.io/badge/Status-Phase%201%20Complete-brightgreen" alt="Phase 1 Complete">
+</p>
 
 ---
+
+## Why
+
+I got tired of trusting cloud services with my saved links, notes, and screenshots — then watching them get acqui-hired, sunset, or enshittified.
+
+OwnNet is a **personal knowledge collector**. Save anything — links, images, notes, ideas — and find it instantly through intelligent search. It's built to be self-hosted, offline-first, and yours forever.
+
+This is a native rebuild from scratch. Not a web app wrapped in a shell. Not an Electron port. SwiftUI on the frontend, Zig at the core, Elixir on the backend. Each layer chosen for a reason.
 
 ## Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────┐
-│                      Clients                            │
+│                       Clients                           │
 │                                                         │
-│   SwiftUI (iOS/macOS)           WASM (Web)              │
-│         │                          │                    │
-│         └──────────┬───────────────┘                    │
-│                    │                                    │
-│             ┌──────┴──────┐                             │
-│             │  Zig Core   │  search · platform          │
-│             │             │  detection · CRDT            │
-│             └──────┬──────┘                             │
-│                    │                                    │
-├────────────────────┼────────────────────────────────────┤
-│                    │        Sync & Storage               │
-│                    │                                    │
-│          ┌─────────┴─────────┐                          │
-│          │   ElectricSQL     │  offline-first            │
-│          │   (SQLite)        │  local replica            │
-│          └─────────┬─────────┘                          │
-│                    │                                    │
-├────────────────────┼────────────────────────────────────┤
-│                    │        Backend                      │
-│                    │                                    │
-│          ┌─────────┴─────────┐                          │
-│          │  Elixir/Phoenix   │  API · AI enrichment      │
-│          │                   │  Phoenix.Sync             │
-│          └─────────┬─────────┘                          │
-│                    │                                    │
-│          ┌─────────┴─────────┐                          │
-│          │  PostgreSQL       │  pgvector                 │
-│          │                   │  semantic search           │
-│          └───────────────────┘                          │
+│    SwiftUI (iOS/macOS)            WASM (Web)            │
+│          │                          │                   │
+│          └──────────┬───────────────┘                   │
+│                     │                                   │
+│              ┌──────┴──────┐                            │
+│              │  Zig Core   │  search · platform         │
+│              │             │  detection · CRDT           │
+│              └──────┬──────┘                            │
+│                     │                                   │
+├─────────────────────┼───────────────────────────────────┤
+│                     │         Sync & Storage            │
+│                     │                                   │
+│           ┌─────────┴─────────┐                         │
+│           │   ElectricSQL     │  offline-first           │
+│           │   (SQLite)        │  local replica           │
+│           └─────────┬─────────┘                         │
+│                     │                                   │
+├─────────────────────┼───────────────────────────────────┤
+│                     │         Backend                   │
+│                     │                                   │
+│           ┌─────────┴─────────┐                         │
+│           │  Elixir/Phoenix   │  API · AI enrichment    │
+│           │                   │  Phoenix.Sync            │
+│           └─────────┬─────────┘                         │
+│                     │                                   │
+│           ┌─────────┴─────────┐                         │
+│           │  PostgreSQL       │  pgvector               │
+│           │                   │  semantic search         │
+│           └───────────────────┘                         │
 └─────────────────────────────────────────────────────────┘
 ```
 
----
+**Why these choices?**
+- **SwiftUI** — native performance, native feel, no compromise
+- **Zig** — compiles to WASM, C-interop for iOS, one codebase for search/sync across every platform
+- **ElectricSQL** — real offline-first sync, not "retry when online" fake offline
+- **Elixir/Phoenix** — LiveView for admin, Phoenix.Sync for real-time, OTP for resilience
+
+## What's Built
+
+Phase 1 is **code-complete**: 26 Swift files, ~3,700 lines of production code across all layers.
+
+| Layer | Highlights |
+|:------|:-----------|
+| **Models** | `Card` with ~50 metadata fields, 10 card types, 19 platform identifiers with brand colors, smart query parsing |
+| **Services** | Supabase CRUD + Realtime, Vercel API bridge, actor-based Keychain, lexical search engine, two-tier image cache |
+| **ViewModels** | Paginated card loading, debounced search with filters, Apple Sign In auth flow |
+| **Views** | Masonry grid, platform-aware card rendering, detail carousel, search, spaces, settings, share extension with offline queue |
+| **Theme** | Design token system — 4px base grid, semantic spacing, typography scale, shadows |
 
 ## Project Structure
 
@@ -74,123 +95,78 @@ own-net/
 │       └── OwnNetShareExtension/   # iOS Share Sheet
 ├── core/                           # Zig universal core (Phase 2)
 ├── server/                         # Elixir/Phoenix backend (Phase 3)
-├── tasks/                          # todo.md, lessons.md
-└── CLAUDE.md                       # AI assistant project context
+└── tasks/                          # Planning and progress tracking
 ```
-
----
-
-## Roadmap
-
-| Phase | What | Status |
-|:------|:-----|:-------|
-| **1** | **SwiftUI MVP** — Models, services, views, share extension | `███████████░` In Progress |
-| **2** | **Zig Core** — Search engine, platform detection, CRDT sync | `░░░░░░░░░░░░` Not Started |
-| **3** | **Elixir/Phoenix** — API, AI enrichment, Phoenix.Sync | `░░░░░░░░░░░░` Not Started |
-| **4** | **ElectricSQL Sync** — Offline-first with local SQLite replica | `░░░░░░░░░░░░` Not Started |
-| **5** | **Full Platform** — macOS target, WASM web build | `░░░░░░░░░░░░` Not Started |
-
----
-
-## Current Status
-
-**Phase 1 is code-complete.** 26 Swift files, ~3,700 lines of production code.
-
-All layers are built:
-
-- **Models** — `Card`, `CardMetadata` (~50 fields), `CardType` (10 variants),
-  `Platform` (19 platforms with brand colors), `Space` (smart query parsing)
-- **Services** — Supabase CRUD + Realtime, Vercel API bridge, actor-based Keychain,
-  lexical search engine (ported from TypeScript), two-tier image cache
-- **ViewModels** — Paginated card loading, debounced search with filters, Apple Sign In flow
-- **Views** — Masonry grid, platform-aware cards, detail carousel, search, spaces,
-  settings, share extension with offline queue
-- **Theme** — Design tokens with 4px base grid, semantic spacing, typography scale
-
-**What's next:** Resolve SPM dependencies, configure Supabase credentials, test on simulator,
-verify end-to-end auth and card loading.
-
----
 
 ## Getting Started
 
 ### Prerequisites
 
 - Xcode 16+ with iOS 17 SDK
-- [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`)
-- A Supabase project (URL + anon key)
+- [XcodeGen](https://github.com/yonaskolb/XcodeGen) — `brew install xcodegen`
+- A [Supabase](https://supabase.com) project (URL + anon key)
 
 ### Setup
 
 ```bash
-# Clone
 git clone https://github.com/stussysenik/own-net.git
-cd own-net
-
-# Generate Xcode project
-cd apps/ios
+cd own-net/apps/ios
 xcodegen generate
-
-# Open in Xcode
 open OwnNet.xcodeproj
 ```
 
 ### Configuration
 
-Create `apps/ios/Config.xcconfig`:
+Create `apps/ios/Config.xcconfig` with your credentials:
 
 ```
 SUPABASE_URL = https://your-project.supabase.co
 SUPABASE_ANON_KEY = your-anon-key
-API_ENDPOINT = https://your-vercel-api.vercel.app/api/save
-API_ENDPOINT_DEV = http://localhost:3000/api/save
+API_ENDPOINT = https://your-api.vercel.app/api/save
 ```
 
-### Build & Run
+Then build with **Cmd+R** in Xcode, or:
 
 ```bash
-# Build for simulator
 xcodebuild -project apps/ios/OwnNet.xcodeproj \
   -scheme OwnNet \
   -sdk iphonesimulator \
   build
-
-# Or just hit Cmd+R in Xcode
 ```
 
----
+## Roadmap
 
-## Key Conventions
+| Phase | What | Status |
+|:-----:|:-----|:-------|
+| **1** | **SwiftUI MVP** — models, services, views, share extension | `████████████` Done |
+| **2** | **Zig Core** — search engine, platform detection, CRDT sync | `░░░░░░░░░░░░` Next |
+| **3** | **Elixir/Phoenix** — API, AI enrichment, Phoenix.Sync | `░░░░░░░░░░░░` Planned |
+| **4** | **ElectricSQL Sync** — offline-first with local SQLite replica | `░░░░░░░░░░░░` Planned |
+| **5** | **Full Platform** — macOS target, WASM web build | `░░░░░░░░░░░░` Planned |
+
+## Design Decisions
 
 | Convention | Why |
 |:-----------|:----|
-| **Inside-out development** | Models → Services → ViewModels → Views. Data shapes drive everything. |
-| **CodingKeys everywhere** | All `Codable` types use explicit `snake_case` mapping. No assumptions. |
-| **Actor isolation** | Services use Swift `actor` for thread safety. No locks, no races. |
-| **Design tokens** | 4px base unit grid. All spacing, radius, and typography from `DesignTokens.swift`. |
-| **Platform detection** | 19 platforms identified by URL pattern, each with brand-accurate colors. |
+| Inside-out development | Data shapes drive everything. Models first, views last. |
+| Explicit `CodingKeys` | Every `Codable` type maps `snake_case` ↔ `camelCase`. No implicit magic. |
+| Swift `actor` isolation | Thread safety without locks. Services are actors, not classes. |
+| 4px base unit grid | All spacing, radius, and typography derive from `DesignTokens.swift`. Consistency by default. |
+| 19 platform detectors | URL patterns identify platforms (Twitter, YouTube, GitHub, ...) with brand-accurate colors. |
 
----
+## Origin
 
-## Reference Project
+OwnNet is a native rewrite of [mymind-clone-web](https://github.com/stussysenik/mymind-clone-web) — a full-stack Next.js app with Supabase, Vercel AI SDK, and server actions. The TypeScript implementation serves as the reference for search scoring, platform detection, and data modeling.
 
-OwnNet is a native rewrite of **[mymind-clone-web](https://github.com/stussysenik/mymind-clone-web)** —
-a full-stack Next.js 16 app with Supabase, Vercel AI SDK, and server actions.
-
-| Feature | mymind-clone-web | OwnNet |
-|:--------|:-----------------|:-------|
-| Framework | Next.js 16 + React 19 | SwiftUI (iOS 17+) |
+| | mymind-clone-web | OwnNet |
+|:--|:-----------------|:-------|
+| Frontend | Next.js 16 + React 19 | SwiftUI (iOS 17+) |
 | Database | Supabase (PostgreSQL) | Supabase → ElectricSQL |
 | Search | TypeScript lexical scoring | Swift port → Zig core |
 | Auth | Supabase Auth | Apple Sign In → Supabase |
 | AI | Vercel AI SDK + OpenAI | Elixir/Phoenix (planned) |
 | Sync | Server-first | Offline-first (planned) |
-| Platforms | Web only | iOS → macOS → Web (WASM) |
-
-The TypeScript source at `~/Desktop/mymind-clone-web/apps/web/lib/` serves as the
-reference implementation for search scoring, platform detection, and data modeling.
 
 ---
 
-<sub>Built with SwiftUI, designed for self-hosting, powered by the belief that your
-digital mind should live on your own hardware.</sub>
+<sub>Your digital mind should live on your own hardware. That's the whole idea.</sub>
